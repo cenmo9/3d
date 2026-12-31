@@ -1,0 +1,6 @@
+{
+  "name": "Anatomy3D — 三维人体临床定位平台",
+  "description": "面向疼痛医学、中医经络穴位、董氏奇穴与推拿临床的三维人体解剖与空间定位平台，集成 Open Anatomy 3D 交互模型与结构化临床知识库。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

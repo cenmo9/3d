@@ -1,0 +1,505 @@
+import type { Vec3Obj } from '../types/anatomy';
+
+export type LumbarEntityCategory = 'muscle' | 'nerve' | 'joint' | 'bone_landmark';
+
+export interface LumbarShowcaseEntity {
+  code: string;
+  zhName: string;
+  enName: string;
+  category: LumbarEntityCategory;
+  region: 'lumbar_gluteal';
+  layerDepth: number; // 1 = superficial, 2 = middle, 3 = deep, 4 = osseous/neural
+  /** Live 3D mesh/profile key in CLINICAL_PROFILE_BY_KEY */
+  structureKey: string;
+  /** Optional linked entity IDs in NERVE_CATALOG / JOINT_LANDMARKS */
+  nerveId?: string;
+  landmarkId?: string;
+  /** Mesh name mapping in open-anatomy-3d-0.1.0 */
+  meshNames: string[];
+  modelVersion: string;
+  clinicalSummary: string;
+  palpationTip: string;
+  isCore15: boolean;
+}
+
+export interface LumbarCalibrationTarget {
+  id: string;
+  code: string;
+  name: string;
+  enName: string;
+  kind: 'bone_landmark' | 'acupoint';
+  structureKey: string;
+  landmarkId?: string;
+  pointId?: string;
+  defaultPosition: Vec3Obj;
+  surfaceHint: string;
+  palpationAnchor: string;
+}
+
+export const LUMBAR_MODEL_VERSION = 'open-anatomy-3d-0.1.0';
+
+/**
+ * 20 coded Lumbar-Gluteal Showcase entities mirroring /database/seed_lumbar_v3.sql
+ * (15 core showcase structures + 5 extra key osseous palpation landmarks).
+ */
+export const LUMBAR_SHOWCASE_ENTITIES: LumbarShowcaseEntity[] = [
+  // ---- 5 Core Muscles ----
+  {
+    code: 'M_QL',
+    zhName: '腰方肌',
+    enName: 'Quadratus Lumborum',
+    category: 'muscle',
+    region: 'lumbar_gluteal',
+    layerDepth: 3,
+    structureKey: 'back_muscles_l',
+    meshNames: ['back_muscles_l', 'back_muscles_r'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '核心腰椎侧方稳定肌；单侧短缩抬高同侧骨盆，常与对侧臀中肌形成代偿链，牵涉痛至骶髂关节、臀外侧及股骨大转子。',
+    palpationTip: '侧卧位屈髋屈膝，在第 12 肋与髂嵴之间、竖脊肌外缘深面斜向内前方按压。',
+    isCore15: true,
+  },
+  {
+    code: 'M_PSOAS',
+    zhName: '腰大肌 / 髂腰肌',
+    enName: 'Psoas Major / Iliopsoas',
+    category: 'muscle',
+    region: 'lumbar_gluteal',
+    layerDepth: 3,
+    structureKey: 'iliopsoas_l',
+    meshNames: ['iliopsoas_l', 'iliopsoas_r'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '深层屈髋与腰椎前凸核心肌，与同侧腰方肌协同稳定腰段，久坐短缩可引起腰背纵行酸痛及腹股沟牵涉痛。',
+    palpationTip: '仰卧屈膝，于脐外侧约 3 横指腹直肌外缘，随呼气轻柔深压并令患者轻抬大腿确认收缩。',
+    isCore15: true,
+  },
+  {
+    code: 'M_ES',
+    zhName: '竖脊肌与多裂肌',
+    enName: 'Erector Spinae & Multifidus',
+    category: 'muscle',
+    region: 'lumbar_gluteal',
+    layerDepth: 2,
+    structureKey: 'back_muscles_r',
+    meshNames: ['back_muscles_r', 'back_muscles_l'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '维持脊柱直立及节段微动稳定的后群肌，急性扭伤或久坐后常出现条索状痉挛与棘突旁压痛。',
+    palpationTip: '俯卧位，沿腰椎棘突旁开 1.5–3 cm 纵向触诊肌腹与多裂肌深层压痛点。',
+    isCore15: true,
+  },
+  {
+    code: 'M_GMED',
+    zhName: '臀中肌（含臀小肌）',
+    enName: 'Gluteus Medius & Minimus',
+    category: 'muscle',
+    region: 'lumbar_gluteal',
+    layerDepth: 2,
+    structureKey: 'gluteal_r',
+    meshNames: ['gluteal_r', 'gluteal_l'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '单腿站立骨盆侧方稳定主力肌；无力时步态呈 Trendelenburg 征，对侧腰方肌代偿性高张。',
+    palpationTip: '侧卧位，在髂嵴外缘下方与股骨大转子上方扇形区深按，可诱发沿大腿外侧放射的假性坐骨神经痛。',
+    isCore15: true,
+  },
+  {
+    code: 'M_PIRI',
+    zhName: '梨状肌',
+    enName: 'Piriformis',
+    category: 'muscle',
+    region: 'lumbar_gluteal',
+    layerDepth: 3,
+    structureKey: 'gluteal_l',
+    meshNames: ['gluteal_l', 'gluteal_r'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '臀深层外旋肌，梨状肌下孔为坐骨神经穿出通道；高张或瘢痕粘连可引起深部臀痛及下肢后外侧放射痛。',
+    palpationTip: '沿 PSIS 与尾骨连线中点至股骨大转子上缘连线中点深压（近环跳/秩边体表投影区）。',
+    isCore15: true,
+  },
+
+  // ---- 5 Core Nerves ----
+  {
+    code: 'N_L4',
+    zhName: 'L4 神经根（股神经源支）',
+    enName: 'L4 Spinal Nerve Root',
+    category: 'nerve',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'lumbar_spine',
+    nerveId: 'NRV-FEM',
+    meshNames: ['lumbar_spine', 'nerves'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '支配股四头肌与胫骨前肌，皮节分布于小腿内侧及内踝，受损时膝腱反射减弱、伸膝无力。',
+    palpationTip: '以 L4–L5 椎旁及腹股沟韧带中点外侧股神经走行区对照排查。',
+    isCore15: true,
+  },
+  {
+    code: 'N_L5',
+    zhName: 'L5 神经根',
+    enName: 'L5 Spinal Nerve Root',
+    category: 'nerve',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'lumbar_spine',
+    nerveId: 'NRV-SCI',
+    meshNames: ['lumbar_spine', 'nerves'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '腰椎间盘突出最常受累神经根之一，支配𧿹长伸肌与臀中肌，皮节分布于小腿外侧、足背及第 1–2 趾。',
+    palpationTip: '结合 L4–L5 棘突旁叩痛、直腿抬高加强试验及足𧿹背伸肌力检查定位。',
+    isCore15: true,
+  },
+  {
+    code: 'N_S1',
+    zhName: 'S1 神经根',
+    enName: 'S1 Spinal Nerve Root',
+    category: 'nerve',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'sacrum',
+    nerveId: 'NRV-SCI',
+    meshNames: ['sacrum', 'nerves'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '支配腓肠肌-比目鱼肌与臀大肌，皮节分布于足底、足外侧缘及第 5 趾，受损时跟腱反射减弱、提踵无力。',
+    palpationTip: '沿 L5–S1 间隙旁及骶孔投影区触诊，结合跟腱反射与单足提踵测试。',
+    isCore15: true,
+  },
+  {
+    code: 'N_SCIATIC',
+    zhName: '坐骨神经',
+    enName: 'Sciatic Nerve',
+    category: 'nerve',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'gluteal_l',
+    nerveId: 'NRV-SCI',
+    meshNames: ['gluteal_l', 'nerves'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '全身最粗大周围神经（L4–S3），经梨状肌下孔下行于坐骨结节与股骨大转子连线中点深面，为臀部深刺绝对安全红线。',
+    palpationTip: '坐骨结节与股骨大转子连线中点深压诱发沿股后放射感（临床需轻柔检查避免刺激）。',
+    isCore15: true,
+  },
+  {
+    code: 'N_ILIOHYPO',
+    zhName: '肋下神经 / 髂腹下神经',
+    enName: 'Subcostal & Iliohypogastric Nerves',
+    category: 'nerve',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'back_muscles_l',
+    nerveId: 'NRV-ILIOHYPO',
+    meshNames: ['back_muscles_l', 'nerves'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '起自 T12–L1，跨行腰方肌前面后穿腹横肌与腹内斜肌，卡压可引起髂嵴外侧缘及下腹腹股沟区烧灼痛。',
+    palpationTip: '沿第 12 肋下缘至髂嵴外上方、ASIS 内上方 2–3 cm 处寻找皮神经压痛点。',
+    isCore15: true,
+  },
+
+  // ---- 2 Core Joints ----
+  {
+    code: 'J_L4L5_FACET',
+    zhName: 'L4–L5 腰椎小关节（关节突关节）',
+    enName: 'L4-L5 Lumbar Facet Joint',
+    category: 'joint',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'lumbar_spine',
+    landmarkId: 'LM-L34-TP',
+    meshNames: ['lumbar_spine'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '承担腰椎后伸与旋转剪切负荷；后伸加同侧旋转痛加重（Kemp 征阳性）是小关节源性腰痛典型线索。',
+    palpationTip: '双侧髂嵴最高点连线平 L4 棘突，旁开约 2–2.5 cm 深压即为小关节投影区。',
+    isCore15: true,
+  },
+  {
+    code: 'J_SIJ',
+    zhName: '骶髂关节（SIJ）',
+    enName: 'Sacroiliac Joint',
+    category: 'joint',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'pelvis_l',
+    landmarkId: 'LM-PSIS',
+    meshNames: ['pelvis_l', 'sacrum'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '连接脊柱与骨盆环的应力转换枢纽，Fortin 单指征指向 PSIS 下内侧，需以 Patrick/4字及骨盆挤压分离试验联合确认。',
+    palpationTip: '在髂后上棘（PSIS）下内侧 1 cm 处触及骶髂沟深压痛。',
+    isCore15: true,
+  },
+
+  // ---- 3 Core Bone Landmarks (in Core 15) + 5 Extra Palpation Landmarks ----
+  {
+    code: 'B_RIB12',
+    zhName: '第 12 肋（游离肋下缘）',
+    enName: '12th Rib',
+    category: 'bone_landmark',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'ribs_l',
+    landmarkId: 'LM-RIB12',
+    meshNames: ['ribs_l', 'ribs_r'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '腰方肌上附着点，同时邻近胸膜下界与肾区，深刺上方需严防气胸与肾损伤。',
+    palpationTip: '从竖脊肌外缘向外下方滑动可触及最末一根游离肋骨尖端。',
+    isCore15: true,
+  },
+  {
+    code: 'B_ILIAC_CREST',
+    zhName: '髂嵴（Tuffier 线定位标志）',
+    enName: 'Iliac Crest',
+    category: 'bone_landmark',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'pelvis_l',
+    landmarkId: 'LM-ILIAC-CREST',
+    meshNames: ['pelvis_l', 'pelvis_r'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '腰方肌下起点与臀中肌上附着线，双侧最高点连线平 L4 棘突或 L4–L5 间隙，是腰椎分节与大肠俞定位核心坐标。',
+    palpationTip: '双手叉腰虎口向下按压，最先抵住的弧形骨嵴即髂嵴。',
+    isCore15: true,
+  },
+  {
+    code: 'B_PSIS',
+    zhName: '髂后上棘（PSIS）',
+    enName: 'Posterior Superior Iliac Spine',
+    category: 'bone_landmark',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'pelvis_l',
+    landmarkId: 'LM-PSIS',
+    meshNames: ['pelvis_l', 'pelvis_r'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '位于“腰窝”深面，平 S2 棘突，是判断骨盆旋移、SIJ Fortin 指征及八髎/秩边定位的关键坐标。',
+    palpationTip: '沿髂嵴向后内侧追踪至尽头的明显骨性突起（腰窝正中深处）。',
+    isCore15: true,
+  },
+  {
+    code: 'B_LUMBAR_TP_SP',
+    zhName: 'L1–L5 棘突与横突',
+    enName: 'L1-L5 Spinous & Transverse Processes',
+    category: 'bone_landmark',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'lumbar_spine',
+    landmarkId: 'LM-L34-TP',
+    meshNames: ['lumbar_spine'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '腰方肌与腰大肌横突附着骨锚点，L3 横突最长常为腰三横突综合征高发压痛位点。',
+    palpationTip: '以髂嵴连线定 L4 棘突后向上数至 L3、L2，再旁开 3–4 cm 深触横突尖端。',
+    isCore15: false,
+  },
+  {
+    code: 'B_SACRUM',
+    zhName: '骶骨（骶后孔与骶棘）',
+    enName: 'Sacrum',
+    category: 'bone_landmark',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'sacrum',
+    landmarkId: 'LM-SACRUM',
+    meshNames: ['sacrum'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '梨状肌起自骶骨前面 S2–S4，骶后孔为八髎穴与骶神经后支穿出通道。',
+    palpationTip: '两 PSIS 连线中点平 S2 棘突，由此向下触诊三角形骨面直至骶裂孔。',
+    isCore15: false,
+  },
+  {
+    code: 'B_ISCHIAL_TUB',
+    zhName: '坐骨结节',
+    enName: 'Ischial Tuberosity',
+    category: 'bone_landmark',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'pelvis_l',
+    landmarkId: 'LM-ISCHIAL-TUB',
+    meshNames: ['pelvis_l', 'pelvis_r'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '腘绳肌近端总腱起点，坐骨结节与股骨大转子连线中点即坐骨神经臀部下行通道。',
+    palpationTip: '屈髋俯卧或侧卧位，在臀下皱襞中点上方深压即可触及粗大骨突。',
+    isCore15: false,
+  },
+  {
+    code: 'B_GT_FEMUR',
+    zhName: '股骨大转子',
+    enName: 'Greater Trochanter of Femur',
+    category: 'bone_landmark',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'femur_l',
+    landmarkId: 'LM-GT-FEMUR',
+    meshNames: ['femur_l', 'femur_r'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '臀中肌、臀小肌与梨状肌共同止点区域，也是环跳（GB30）与居髎（GB29）体表连线定位基点。',
+    palpationTip: '大腿外侧最高最硬的骨性隆起，内外旋髋关节时可感知其在指下滚动。',
+    isCore15: false,
+  },
+  {
+    code: 'B_ASIS',
+    zhName: '髂前上棘（ASIS）',
+    enName: 'Anterior Superior Iliac Spine',
+    category: 'bone_landmark',
+    region: 'lumbar_gluteal',
+    layerDepth: 4,
+    structureKey: 'pelvis_l',
+    landmarkId: 'LM-ASIS',
+    meshNames: ['pelvis_l', 'pelvis_r'],
+    modelVersion: LUMBAR_MODEL_VERSION,
+    clinicalSummary: '缝匠肌与阔筋膜张肌起点参考标志，与股骨大转子连线中点即足少阳胆经居髎穴定位线。',
+    palpationTip: '沿髂嵴向前下方摸至最前端骨尖即可清晰触及。',
+    isCore15: false,
+  },
+];
+
+/**
+ * 10 Lumbar-Gluteal Showcase Surface Calibration Targets for ?debug=1 Developer Coordinate Picker
+ * (5 Bony Landmarks + 5 Lumbar-Gluteal Acupoints)
+ */
+export const LUMBAR_CALIBRATION_TARGETS: LumbarCalibrationTarget[] = [
+  {
+    id: 'CAL-B-RIB12',
+    code: 'B_RIB12',
+    name: '第 12 肋下缘',
+    enName: '12th Rib Tip',
+    kind: 'bone_landmark',
+    structureKey: 'ribs_l',
+    landmarkId: 'LM-RIB12',
+    defaultPosition: { x: 0.135, y: 1.13, z: -0.095 },
+    surfaceHint: '后外侧腰肋角',
+    palpationAnchor: '竖脊肌外缘向外下方摸及最末游离肋',
+  },
+  {
+    id: 'CAL-B-ILIAC',
+    code: 'B_ILIAC_CREST',
+    name: '髂嵴最高点',
+    enName: 'Iliac Crest Peak',
+    kind: 'bone_landmark',
+    structureKey: 'pelvis_l',
+    landmarkId: 'LM-ILIAC-CREST',
+    defaultPosition: { x: 0.155, y: 1.03, z: -0.03 },
+    surfaceHint: '腰侧上方最高骨嵴',
+    palpationAnchor: '双侧连线平 L4 棘突（Tuffier 线）',
+  },
+  {
+    id: 'CAL-B-PSIS',
+    code: 'B_PSIS',
+    name: '髂后上棘（PSIS）',
+    enName: 'PSIS',
+    kind: 'bone_landmark',
+    structureKey: 'pelvis_l',
+    landmarkId: 'LM-PSIS',
+    defaultPosition: { x: 0.055, y: 0.96, z: -0.105 },
+    surfaceHint: '后腰部腰窝正中深面',
+    palpationAnchor: '髂嵴后内侧尽头，平 S2 棘突',
+  },
+  {
+    id: 'CAL-B-ISCHIAL',
+    code: 'B_ISCHIAL_TUB',
+    name: '坐骨结节',
+    enName: 'Ischial Tuberosity',
+    kind: 'bone_landmark',
+    structureKey: 'pelvis_l',
+    landmarkId: 'LM-ISCHIAL-TUB',
+    defaultPosition: { x: 0.072, y: 0.81, z: -0.095 },
+    surfaceHint: '臀下皱襞中点上方深面',
+    palpationAnchor: '坐姿承重骨突，腘绳肌近端起点',
+  },
+  {
+    id: 'CAL-B-GT',
+    code: 'B_GT_FEMUR',
+    name: '股骨大转子',
+    enName: 'Greater Trochanter',
+    kind: 'bone_landmark',
+    structureKey: 'femur_l',
+    landmarkId: 'LM-GT-FEMUR',
+    defaultPosition: { x: 0.18, y: 0.91, z: -0.025 },
+    surfaceHint: '髋外侧最高骨性隆起',
+    palpationAnchor: '臀中肌/梨状肌共同止点区',
+  },
+  {
+    id: 'CAL-ACU-BL23',
+    code: 'BL23',
+    name: '肾俞（BL23）',
+    enName: 'Shenshu (BL23)',
+    kind: 'acupoint',
+    structureKey: 'back_muscles_l',
+    pointId: 'ACU-BL23',
+    defaultPosition: { x: 0.058, y: 1.09, z: -0.125 },
+    surfaceHint: '后腰 L2 棘突下旁开 1.5 寸',
+    palpationAnchor: '竖脊肌隆起处，深层对应腰方肌与肾脏安全红线',
+  },
+  {
+    id: 'CAL-ACU-BL25',
+    code: 'BL25',
+    name: '大肠俞（BL25）',
+    enName: 'Dachangshu (BL25)',
+    kind: 'acupoint',
+    structureKey: 'back_muscles_l',
+    pointId: 'ACU-BL25',
+    defaultPosition: { x: 0.06, y: 1.015, z: -0.128 },
+    surfaceHint: '后腰 L4 棘突下旁开 1.5 寸',
+    palpationAnchor: '平髂嵴最高点连线，深层对应 L4/L5 关节突与横突',
+  },
+  {
+    id: 'CAL-ACU-GB30',
+    code: 'GB30',
+    name: '环跳（GB30）',
+    enName: 'Huantiao (GB30)',
+    kind: 'acupoint',
+    structureKey: 'gluteal_l',
+    pointId: 'ACU-GB30',
+    defaultPosition: { x: 0.135, y: 0.905, z: -0.135 },
+    surfaceHint: '臀外侧大转子与骶管裂孔连线外 1/3',
+    palpationAnchor: '臀大肌深面梨状肌下缘，紧邻坐骨神经干',
+  },
+  {
+    id: 'CAL-ACU-BL54',
+    code: 'BL54',
+    name: '秩边（BL54）',
+    enName: 'Zhibian (BL54)',
+    kind: 'acupoint',
+    structureKey: 'gluteal_l',
+    pointId: 'ACU-BL54',
+    defaultPosition: { x: 0.088, y: 0.89, z: -0.142 },
+    surfaceHint: '臀部平第 4 骶后孔旁开 3 寸',
+    palpationAnchor: '梨状肌下孔投影区，深面贴近坐骨神经与阴部神经',
+  },
+  {
+    id: 'CAL-ACU-GB29',
+    code: 'GB29',
+    name: '居髎（GB29）',
+    enName: 'Juliao (GB29)',
+    kind: 'acupoint',
+    structureKey: 'gluteal_l',
+    pointId: 'ACU-GB29',
+    defaultPosition: { x: 0.168, y: 0.955, z: 0.025 },
+    surfaceHint: '髋前外侧 ASIS 与大转子连线中点',
+    palpationAnchor: '阔筋膜张肌后缘与臀中肌/臀小肌前部交界处',
+  },
+];
+
+export const LUMBAR_TCM_ACUPOINT_IDS = [
+  'ACU-BL23',
+  'ACU-BL25',
+  'ACU-GB30',
+  'ACU-BL54',
+  'ACU-GB29',
+] as const;
+
+export const LUMBAR_ENTITY_BY_CODE: Record<string, LumbarShowcaseEntity> = Object.fromEntries(
+  LUMBAR_SHOWCASE_ENTITIES.map((e) => [e.code, e]),
+);
+
+/** Reverse lookup from live 3D structureKey to primary Lumbar Showcase code */
+export const LUMBAR_CODE_BY_STRUCTURE_KEY: Record<string, string> = {
+  back_muscles_l: 'M_QL',
+  iliopsoas_l: 'M_PSOAS',
+  iliopsoas_r: 'M_PSOAS',
+  back_muscles_r: 'M_ES',
+  gluteal_r: 'M_GMED',
+  gluteal_l: 'M_PIRI',
+  lumbar_spine: 'J_L4L5_FACET',
+  pelvis_l: 'J_SIJ',
+  pelvis_r: 'B_ILIAC_CREST',
+  ribs_l: 'B_RIB12',
+  ribs_r: 'B_RIB12',
+  sacrum: 'B_SACRUM',
+  femur_l: 'B_GT_FEMUR',
+  femur_r: 'B_GT_FEMUR',
+};
